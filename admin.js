@@ -1261,3 +1261,76 @@ async function deleteBanner(fileName) {
 
     loadAdminBanners();
 }
+
+// PAYMENT QR CODE UPLOAD AND SAVE
+
+async function uploadPaymentQR() {
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+
+    if (!user || user.email !== ADMIN_EMAIL) {
+        alert("Admin access only!");
+        return;
+    }
+
+    const file = document.getElementById("paymentQRFile").files[0];
+
+    if (!file) {
+        alert("Please select a QR code image.");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image size must be below 5 MB.");
+        return;
+    }
+
+    const message = document.getElementById("qrUploadMessage");
+    message.textContent = "Uploading QR code...";
+
+    const fileName = "upi-qr-" + Date.now() + "." +
+        file.name.split(".").pop();
+
+    const { data, error } = await supabaseClient
+        .storage
+        .from("payment-qr 6.")
+        .upload(fileName, file);
+
+    if (error) {
+        message.textContent = "Upload failed: " + error.message;
+        return;
+    }
+
+    const { data: publicData } = supabaseClient
+        .storage
+        .from("payment-qr")
+        .getPublicUrl(data.path);
+
+    const qrURL = publicData.publicUrl;
+
+    // Save QR URL in Supabase Database
+    const { error: saveError } = await supabaseClient
+        .from("site_settings")
+        .upsert({
+            setting_key: "payment_qr_url",
+            setting_value: qrURL
+        }, {
+            onConflict: "setting_key"
+        });
+
+    if (saveError) {
+        message.textContent = "Database save failed: " + saveError.message;
+        return;
+    }
+
+    const preview = document.getElementById("adminQRPreview");
+    preview.src = qrURL;
+    preview.style.display = "block";
+
+    message.textContent = "QR Code saved successfully!";
+}

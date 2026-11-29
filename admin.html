@@ -24,6 +24,7 @@
         <button onclick="showSection('orders')">Orders</button>
         <button onclick="showSection('customers')">Customers</button>
         <button onclick="showSection('banners')">Banners</button>
+        <button onclick="showSection('payments')">Payment Settings</button>
     </aside>
 
     <main class="admin-main">
@@ -244,6 +245,42 @@
     </div>
 
 </section>
+
+<section id="payments" style="display:none;">
+
+    <h1>Payment Settings</h1>
+    <p>Upload or change your UPI payment QR code.</p>
+
+    <div class="banner-upload-card">
+
+        <h2>UPI QR Code</h2>
+
+        <label>Upload QR Image</label>
+        <input
+            type="file"
+            id="paymentQRFile"
+            accept="image/*"
+        >
+
+        <div style="margin:20px 0;">
+            <img
+                id="adminQRPreview"
+                src=""
+                alt="QR Preview"
+                style="display:none;width:220px;max-width:100%;border-radius:10px;"
+            >
+        </div>
+
+        <button onclick="uploadPaymentQR()">
+            Save QR Code
+        </button>
+
+        <p id="qrUploadMessage"></p>
+
+    </div>
+
+</section>
+
     </main>
 </div>
 
@@ -364,6 +401,18 @@ if (sectionId === "banners") {
 }
 window.addEventListener("DOMContentLoaded", function () {
     showSection("dashboard");
+});
+</script>
+
+<script>
+document.getElementById("paymentQRFile").addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (file) {
+        const preview = document.getElementById("adminQRPreview");
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
 });
 </script>
 

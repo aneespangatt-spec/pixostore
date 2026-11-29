@@ -190,6 +190,7 @@ function updateSummary() {
 
 // REAL CHECKOUT
 
+
 async function checkout() {
 
     if (cart.length === 0) {
@@ -234,25 +235,24 @@ async function checkout() {
             customer_address: address,
             customer_city: city,
             customer_state: state,
-           customer_pincode: pincode
-})
-.select()
-.single();
+            customer_pincode: pincode
+        })
+        .select()
+        .single();
 
     if (error) {
         alert("Order failed: " + error.message);
         return;
     }
 
-    document.getElementById("successOrderId").textContent =
-    "Order ID: #" + data.id;
+    // Save order ID and amount for payment page
+    localStorage.setItem("pendingOrderId", data.id);
+    localStorage.setItem("pendingOrderAmount", total);
 
-document.getElementById("successModal").style.display = "flex";
-
-    cart = [];
-    saveCart();
-    displayCart();
+    // Go to payment page
+    window.location.href = "payment.html";
 }
+
 
 function continueShopping() {
     window.location.href = "index.html";

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - PixoStore</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .payment-page {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .payment-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px #00000012;
+        }
+
+        .payment-qr {
+            width: 220px;
+            height: 220px;
+            object-fit: contain;
+            display: block;
+            margin: 25px auto;
+            border: 1px solid #eee;
+            padding: 10px;
+        }
+
+        .payment-note {
+            background: #fff8e6;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">
+        <a href="index.html" style="color:white;text-decoration:none;">
+            Pixo<span>Store</span>
+        </a>
+    </div>
+</header>
+
+<main class="payment-page">
+    <div class="payment-card">
+
+        <h2>Complete Your Payment</h2>
+        <p>Scan the QR code below to pay.</p>
+
+        <h2 id="paymentAmount">₹0</h2>
+
+        <img id="paymentQR"
+             class="payment-qr"
+             src=""
+             alt="Payment QR Code">
+
+        <p style="text-align:center;">
+            After payment, upload your payment screenshot.
+        </p>
+
+        <div class="payment-note">
+            <strong>Important:</strong>
+            Your order will be confirmed only after admin verification.
+        </div>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="payment.js"></script>
+
+</body>
+</html>
+
