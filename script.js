@@ -586,16 +586,16 @@ function closeMyAccount() {
 }
 
 
+
 async function openMyOrders() {
 
     closeProfile();
 
     document.getElementById("ordersModal").style.display = "block";
-document.body.style.overflow = "hidden";
-window.scrollTo(0, 0);
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
 
     const ordersList = document.getElementById("ordersList");
-
     ordersList.innerHTML = "<p>Loading orders...</p>";
 
     const { data, error } = await supabaseClient
@@ -633,103 +633,160 @@ window.scrollTo(0, 0);
         const dateText = document.createElement("p");
         dateText.textContent = "Date: " + date;
 
-        const total = document.createElement("p");
-        total.textContent = "Total: ₹" + Number(order.total_amount).toLocaleString("en-IN");const bottom = document.createElement("div");
-bottom.className = "order-bottom";
-
-const totalLabel = document.createElement("span");
-totalLabel.textContent = "Total Amount";
-
-total.textContent = "₹" + Number(order.total_amount).toLocaleString("en-IN");
-
-bottom.append(totalLabel, total);
-card.appendChild(bottom);
-
         const status = document.createElement("p");
-        status.textContent = "Status: " + order.order_status;
+        status.textContent = "Status: " + (order.order_status || "Pending");
 
-    const top = document.createElement("div");
-top.className = "order-top";
+        const top = document.createElement("div");
+        top.className = "order-top";
 
-const orderInfo = document.createElement("div");
+        const orderInfo = document.createElement("div");
 
-heading.className = "order-id";
-dateText.className = "order-date";
-status.className = "order-status";
+        heading.className = "order-id";
+        dateText.className = "order-date";
+        status.className = "order-status";
 
-orderInfo.append(heading, dateText);
-top.append(orderInfo, status);
+        orderInfo.append(heading, dateText);
+        top.append(orderInfo, status);
+        card.appendChild(top);
 
-card.appendChild(top);
-const tracking = document.createElement("div");
-tracking.className = "tracking-steps";
+        // PAYMENT STATUS - ABOVE PRODUCTS
+        const paymentBox = document.createElement("div");
 
-const steps = ["Order Placed", "Processing", "Shipped", "Delivered"];
+        const paymentStatus = order.payment_status || "Pending";
 
-const currentStatus = (order.order_status || "Pending").toLowerCase();
+        paymentBox.textContent =
+            paymentStatus === "Approved"
+                ? "✓ Payment Approved"
+                : paymentStatus === "Rejected"
+                    ? "✕ Payment Rejected"
+                    : "⏳ Payment Verification Pending";
 
-const statusIndex = {
-    "pending": 0,
-    "order placed": 0,
-    "processing": 1,
-    "shipped": 2,
-    "delivered": 3
-};
+        paymentBox.style.cssText = `
+            display:inline-block;
+            margin-top:15px;
+            margin-bottom:5px;
+            padding:10px 15px;
+            border-radius:8px;
+            font-weight:700;
+            font-size:14px;
+        `;
 
-steps.forEach((step, index) => {
-    const item = document.createElement("span");
-    item.textContent = step;
-    item.style.color =
-       index <= statusIndex[currentStatus] ? "green" : "black";
-    item.style.fontWeight = "bold";
-    tracking.appendChild(item);
+        if (paymentStatus === "Approved") {
+            paymentBox.style.background = "#dcfce7";
+            paymentBox.style.color = "#166534";
+        } else if (paymentStatus === "Rejected") {
+            paymentBox.style.background = "#fee2e2";
+            paymentBox.style.color = "#991b1b";
+        } else {
+            paymentBox.style.background = "#fef3c7";
+            paymentBox.style.color = "#92400e";
+        }
 
-    if (index < steps.length - 1) {
-        tracking.appendChild(document.createTextNode(" → "));
-    }
-});
+        card.appendChild(paymentBox);
 
-card.appendChild(tracking);
+        // REJECTED MESSAGE
+        if (paymentStatus === "Rejected") {
+            const rejectedMessage = document.createElement("p");
+            rejectedMessage.textContent =
+                "Your payment was rejected. Please contact us for assistance.";
+            rejectedMessage.style.color = "#dc2626";
+            card.appendChild(rejectedMessage);
+        }
 
-        (order.order_items || []).forEach(product => {
+        // ORDER TRACKING
+        const tracking = document.createElement("div");
+        tracking.className = "tracking-steps";
 
-           const item = document.createElement("div");
-item.className = "order-product";
-item.style.display = "flex";
-item.style.alignItems = "center";
-item.style.gap = "12px";
-item.style.marginTop = "12px";
+        const steps = ["Order Placed", "Processing", "Shipped", "Delivered"];
 
-const img = document.createElement("img");
-img.src = product.image || "";
-img.alt = product.name;
-img.style.width = "100px";
-img.style.height = "100px";
-img.style.objectFit = "cover";
-img.style.borderRadius = "8px";
+        const currentStatus = (order.order_status || "Pending").toLowerCase();
 
-const details = document.createElement("div");
+        const statusIndex = {
+            "pending": 0,
+            "order placed": 0,
+            "processing": 1,
+            "shipped": 2,
+            "delivered": 3
+        };
 
-const name = document.createElement("p");
-name.className = "order-product-name";
-name.textContent = product.name;
+        steps.forEach((step, index) => {
+            const item = document.createElement("span");
+            item.textContent = step;
+            item.style.color =
+                index <= (statusIndex[currentStatus] ?? 0) ? "green" : "black";
+            item.style.fontWeight = "bold";
+            tracking.appendChild(item);
 
-const price = document.createElement("p");
-price.className = "order-product-price";
-price.textContent = "₹" + product.price;
-
-details.append(name, price);
-item.append(img, details);
-
-card.appendChild(item);
-
+            if (index < steps.length - 1) {
+                tracking.appendChild(document.createTextNode(" → "));
+            }
         });
 
+        card.appendChild(tracking);
+
+        // PRODUCTS
+        let products = order.order_items || [];
+
+        if (typeof products === "string") {
+            try {
+                products = JSON.parse(products);
+            } catch {
+                products = [];
+            }
+        }
+
+        products.forEach(product => {
+
+            const item = document.createElement("div");
+            item.className = "order-product";
+            item.style.display = "flex";
+            item.style.alignItems = "center";
+            item.style.gap = "12px";
+            item.style.marginTop = "12px";
+
+            const img = document.createElement("img");
+            img.src = product.image || product.image_url || "";
+            img.alt = product.name || "Product";
+            img.style.width = "100px";
+            img.style.height = "100px";
+            img.style.objectFit = "cover";
+            img.style.borderRadius = "8px";
+
+            const details = document.createElement("div");
+
+            const name = document.createElement("p");
+            name.className = "order-product-name";
+            name.textContent = product.name || product.title || "Product";
+
+            const price = document.createElement("p");
+            price.className = "order-product-price";
+            price.textContent = "₹" + product.price;
+
+            details.append(name, price);
+            item.append(img, details);
+
+            card.appendChild(item);
+        });
+
+        // TOTAL
+        const bottom = document.createElement("div");
+        bottom.className = "order-bottom";
+
+        const totalLabel = document.createElement("span");
+        totalLabel.textContent = "Total Amount";
+
+        const total = document.createElement("strong");
+        total.textContent =
+            "₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
+
+        bottom.append(totalLabel, total);
+        card.appendChild(bottom);
+
         ordersList.appendChild(card);
-
     });
-
 }
+
+
 
 function closeOrders() {
     document.getElementById("ordersModal").style.display = "none";
