@@ -14,6 +14,7 @@
     <p>Welcome to Admin Panel</p>
 
 <div class="admin-layout">
+    
 
     <aside class="admin-sidebar">
         <h2>PIXO<span>STORE</span></h2>
@@ -399,9 +400,24 @@ if (sectionId === "banners") {
     loadAdminBanners();
 }
 }
-window.addEventListener("DOMContentLoaded", function () {
+
+window.addEventListener("DOMContentLoaded", async function () {
+
+    const { data: { session }, error } =
+        await supabaseClient.auth.getSession();
+
+    if (
+        error ||
+        !session ||
+        session.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+    ) {
+        window.location.replace("admin-login.html");
+        return;
+    }
+
     showSection("dashboard");
 });
+
 </script>
 
 <script>

@@ -955,6 +955,11 @@ function viewCustomerDetails(name, phone, orders, total, address, city, state, p
 }
 // LOAD ADMIN DASHBOARD
 async function loadAdminDashboard() {
+    const { data: { session }, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+console.log("ADMIN SESSION:", session?.user?.email);
+console.log("SESSION ERROR:", sessionError);
     document.getElementById("dashboardRecentOrders").textContent = "Dashboard function started...";
 
 const [ordersResult, productsResult] = await Promise.all([
@@ -971,6 +976,8 @@ const [ordersResult, productsResult] = await Promise.all([
 ]);
 
 const { data: orders, error } = ordersResult;
+console.log("Dashboard orders:", orders);
+console.log("Dashboard error details:", JSON.stringify(error, null, 2));
 const { count: productCount, error: productError } = productsResult;
 
 if (error || productError) {
