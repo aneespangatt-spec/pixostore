@@ -99,7 +99,11 @@ async function submitPaymentProof() {
         return;
     }
 
-    message.textContent = "Payment screenshot submitted successfully!";
+    message.textContent = "Payment submitted successfully! Redirecting...";
+
+setTimeout(() => {
+    window.location.href = "index.html?showOrders=1";
+}, 1000);
 }
 document.getElementById("paymentProofFile").addEventListener("change", function () {
     document.getElementById("selectedFileName").textContent =

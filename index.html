@@ -393,6 +393,32 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="script.js"></script>
+<script>
+if (new URLSearchParams(window.location.search).get("showOrders") === "1") {
+
+    let attempts = 0;
+
+    const orderTimer = setInterval(() => {
+        attempts++;
+
+        if (
+            typeof currentUser !== "undefined" &&
+            currentUser &&
+            typeof openMyOrders === "function"
+        ) {
+            clearInterval(orderTimer);
+            openMyOrders();
+
+            history.replaceState({}, "", "index.html");
+        }
+
+        if (attempts >= 40) {
+            clearInterval(orderTimer);
+        }
+
+    }, 250);
+}
+</script>
 
 <!-- ADD TO CART SUCCESS POPUP -->
 
