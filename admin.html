@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixoStore Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>PixoStore Admin Dashboard</h1>
+    <p>Welcome to Admin Panel</p>
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+        <h2>PIXO<span>STORE</span></h2>
+        <p>ADMIN PANEL</p>
+
+        <button onclick="showSection('dashboard')">Dashboard</button>
+        <button onclick="showSection('products')">Products</button>
+        <button onclick="showSection('orders')">Orders</button>
+        <button onclick="showSection('customers')">Customers</button>
+        <button onclick="showSection('banners')">Banners</button>
+    </aside>
+
+    <main class="admin-main">
+
+       <section id="dashboard">
+
+    <h1>Dashboard Overview</h1>
+    <p>Welcome back to PixoStore Admin</p>
+
+    <div class="dashboard-stats">
+
+        <div class="dashboard-card">
+            <h3>Total Orders</h3>
+            <h2 id="dashTotalOrders">0</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Sales</h3>
+            <h2 id="dashTotalSales">₹0</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Products</h3>
+            <h2 id="dashTotalProducts">0</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Customers</h3>
+            <h2 id="dashTotalCustomers">0</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Pending Orders</h3>
+            <h2 id="dashPendingOrders">0</h2>
+        </div>
+<div class="dashboard-card">
+    <h3>Today Sales</h3>
+    <h2 id="dashTodaySales">₹0</h2>
+</div>
+    </div>
+<div class="dashboard-chart-card">
+
+    <div class="dashboard-chart-header">
+        <h2>Sales Overview</h2>
+
+        <select id="salesChartFilter" onchange="loadSalesChart()">
+            <option value="daily">Daily Sales</option>
+            <option value="monthly">Monthly Sales</option>
+        </select>
+    </div>
+
+    <canvas id="salesChart"></canvas>
+
+</div>
+    <h2 class="dashboard-recent-title">Recent Orders</h2>
+
+    <div id="dashboardRecentOrders">
+        Loading recent orders...
+    </div>
+
+</section>
+
+        <section id="products" style="display:none;">
+            <h1>Manage Products</h1>
+            <button onclick="showAddProduct()">+ Add New Product</button>
+
+            <div id="addProductForm" style="display:none; margin:20px 0;">
+                <h2>Add New Product</h2>
+
+               
+<label>Product Name</label>
+<input type="text" id="newProductName" placeholder="Enter product name">
+
+<label>Category</label>
+<input type="text" id="newProductCategory" placeholder="Enter category">
+
+<label>Description</label>
+<textarea id="newProductDescription" placeholder="Product description"></textarea>
+
+<label>Regular Price (₹)</label>
+<input type="number" id="newProductPrice" placeholder="Regular price">
+
+<label>Offer Price (₹)</label>
+<input type="number" id="newProductOfferPrice" placeholder="Offer price">
+
+<label>Stock Quantity</label>
+<input type="number" id="newProductStock" placeholder="Available quantity">
+
+<label>Size</label>
+<input type="text" id="newProductSize" placeholder="Example: S, M, L, XL">
+
+<label>Colour</label>
+<input type="text" id="newProductColor" placeholder="Enter product colour">
+
+<label for="newProductImage">Product Image</label>
+<input type="file" id="newProductImage" accept="image/*">
+
+<img id="productImagePreview" style="display:none; width:120px; margin-top:10px; border-radius:10px;">
+
+<label>Product Status</label>
+<select id="newProductStatus">
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+</select>
+
+<button onclick="saveNewProduct()">Save Product</button>
+
+            </div>
+
+            <div id="productList"></div>
+        </section>
+
+        <!-- PREMIUM ORDERS PAGE -->
+        <section id="orders" style="display:none;">
+
+            <div class="admin-orders-page">
+
+                <div class="orders-header">
+                    <div>
+                        <h1>Orders</h1>
+                        <p>Manage and track all customer orders</p>
+                    </div>
+
+                    <div class="orders-actions">
+                        <button onclick="loadAdminOrders()">Refresh Orders</button>
+                    </div>
+                </div>
+
+                <div class="orders-tabs">
+                    <button class="active" onclick="filterOrdersByStatus('All', this)">All Orders</button>
+                    <button onclick="filterOrdersByStatus('Pending', this)">Pending</button>
+                    <button onclick="filterOrdersByStatus('Processing', this)">Processing</button>
+                    <button onclick="filterOrdersByStatus('Shipped', this)">Shipped</button>
+                    <button onclick="filterOrdersByStatus('Delivered', this)">Delivered</button>
+                </div>
+
+                <div class="orders-toolbar">
+                    <input
+                        type="text"
+                        id="orderSearchInput"
+                        placeholder="Search orders or customers..."
+                        oninput="filterAdminOrders()"
+                    >
+                </div>
+
+                <div id="adminOrders"></div>
+
+            </div>
+
+        </section>
+
+        <section id="customers" style="display:none;">
+    <h1>Customers</h1>
+
+    <input
+        type="text"
+        id="customerSearch"
+        placeholder="Search by customer name or mobile number..."
+        oninput="filterAdminCustomers()"
+    >
+
+    <div id="adminCustomers"></div>
+</section>
+<!-- CUSTOMER ORDER HISTORY PAGE -->
+<section id="customerOrderHistory" style="display:none;">
+
+    <button onclick="showSection('customers')">
+        Back to Customers
+    </button>
+
+    <h1 id="customerHistoryName">Customer Orders</h1>
+    <p id="customerHistoryPhone"></p>
+
+    <div id="customerOrderList"></div>
+
+</section>
+<!-- CUSTOMER DETAILS PAGE -->
+<section id="customerDetailsPage" style="display:none;">
+
+    <button onclick="showSection('customers')">
+        Back to Customers
+    </button>
+
+    <h1>Customer Details</h1>
+
+    <div id="customerDetailsContent"></div>
+
+</section>
+<!-- BANNERS MANAGEMENT PAGE -->
+<section id="banners" style="display:none;">
+
+    <h1>Banner Management</h1>
+    <p>Manage your PixoStore homepage sliders</p>
+
+    <div class="banner-upload-card">
+
+        <h2>Add New Banner</h2>
+
+        <label>Banner Image (16:9)</label>
+        <input
+            type="file"
+            id="bannerImage"
+            accept="image/*"
+        >
+
+        <div id="bannerPreview"></div>
+
+        <button onclick="addBanner()">
+            Upload Banner
+        </button>
+
+    </div>
+
+    <h2>Existing Banners</h2>
+
+    <div id="adminBannerList">
+        Loading banners...
+    </div>
+
+</section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+
+<script>
+document.getElementById("newProductImage").addEventListener("change", function () {
+    const file = this.files[0];
+    const preview = document.getElementById("productImagePreview");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+});
+</script>
+
+<!-- EDIT PRODUCT MODAL -->
+<div id="editProductModal" class="admin-success-modal">
+    <div class="admin-success-card">
+        <h2>Edit Product</h2>
+
+        <input type="hidden" id="editProductId">
+        <input type="text" id="editProductName" placeholder="Product Name">
+        <input type="text" id="editProductCategory" placeholder="Category">
+        <input type="number" id="editProductPrice" placeholder="Price">
+
+        <label>Change Product Image</label>
+        <input type="file" id="editProductImage" accept="image/*">
+
+        <button onclick="updateProduct()">Update Product</button>
+        <button onclick="closeEditProduct()" style="background:#64748b;">Cancel</button>
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteProductModal" class="admin-success-modal">
+    <div class="admin-success-card delete-confirm-card">
+        <div class="delete-icon">!</div>
+        <h2>Delete Product?</h2>
+        <h3 id="deleteProductName"></h3>
+        <p>Are you sure you want to delete this product? This action cannot be undone.</p>
+
+        <input type="hidden" id="deleteProductId">
+
+        <button onclick="confirmDeleteProduct()" class="confirm-delete-btn">
+            Yes, Delete Product
+        </button>
+
+        <button onclick="closeDeleteModal()" class="cancel-delete-btn">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="productSuccessModal" class="admin-success-modal">
+    <div class="admin-success-card">
+        <div class="admin-success-icon">✓</div>
+        <h2>Product Added Successfully!</h2>
+        <p>Your product has been saved successfully.</p>
+        <button onclick="closeProductSuccess()">Continue</button>
+    </div>
+</div>
+
+<script>
+function showSection(sectionId) {
+    document.querySelectorAll(".admin-main section").forEach(section => {
+        section.style.display = "none";
+    });
+
+    document.getElementById(sectionId).style.display = "block";
+
+   if (sectionId === "dashboard") {
+    loadAdminDashboard();
+}
+ if (sectionId === "products") {
+        loadAdminProducts();
+    }
+
+    if (sectionId === "orders") {
+        loadAdminOrders();
+    }
+    if (sectionId === "customers") {
+    loadAdminCustomers();
+}
+if (sectionId === "banners") {
+    loadAdminBanners();
+}
+}
+window.addEventListener("DOMContentLoaded", function () {
+    showSection("dashboard");
+});
+</script>
+
+</body>
+</html>

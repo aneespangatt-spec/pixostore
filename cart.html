@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart - PixoStore</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <a href="index.html" style="color:white;text-decoration:none;">
+                Pixo<span>Store</span>
+            </a>
+        </div>
+
+        <div class="cart-header-title">
+            My Shopping Cart 🛒
+        </div>
+
+        <button class="login-btn" onclick="location.href='index.html'">
+            Continue Shopping
+        </button>
+    </header>
+
+    <main class="cart-page">
+
+        <section class="cart-items-section">
+
+            <h2>My Cart</h2>
+
+            <div id="cartItems"></div>
+
+        </section>
+
+        <aside class="cart-summary">
+
+            <h2>Price Details</h2>
+
+            <div class="summary-row">
+                <span>Items Total</span>
+                <span id="subtotal">₹0</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span id="delivery">FREE</span>
+            </div>
+
+            <div class="summary-row total-row">
+                <strong>Total Amount</strong>
+                <strong id="total">₹0</strong>
+            </div>
+<div class="checkout-form" id="checkoutForm">
+
+    <h2>Delivery Details</h2>
+
+    <input type="text" id="customerName" placeholder="Full Name" required>
+
+    <input type="tel" id="customerPhone" placeholder="Mobile Number" required>
+
+    <textarea id="customerAddress" placeholder="Full Delivery Address" required></textarea>
+
+    <input type="text" id="customerCity" placeholder="City" required>
+
+    <input type="text" id="customerState" placeholder="State" required>
+
+    <input type="text" id="customerPincode" placeholder="PIN Code" required>
+
+</div>
+            <button class="checkout-btn" onclick="checkout()">
+                Proceed to Checkout
+            </button>
+
+        </aside>
+
+    </main>
+
+    <footer class="footer">
+        <h2>PixoStore</h2>
+        <p>Your trusted online shopping destination.</p>
+        <p>© 2026 PixoStore. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cart.js"></script>
+
+<!-- ORDER SUCCESS POPUP -->
+<div id="successModal" class="success-modal">
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h2>Order Placed Successfully!</h2>
+
+        <p>Your order has been confirmed.</p>
+
+        <h3 id="successOrderId"></h3>
+
+        <button onclick="continueShopping()">
+            Continue Shopping
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+</html>

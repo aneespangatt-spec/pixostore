@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | PixoStore</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f6fa;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0,0,0,.08);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #111827;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .google {
+            background: white;
+            color: #222;
+            border: 1px solid #ddd;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #loginMessage {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <h2 id="loginTitle">Welcome to PixoStore</h2>
+    <p class="subtitle">Login or create your account</p>
+
+    <button type="button" class="google" id="googleLoginBtn">
+        Continue with Google
+    </button>
+
+    <form id="loginForm">
+
+        <input type="text" id="loginName"
+               placeholder="Your Name" style="display:none;">
+
+        <input type="email" id="loginEmail"
+               placeholder="Email Address" required>
+
+        <input type="password" id="loginPassword"
+               placeholder="Password" required>
+
+        <button type="submit" id="loginSubmit">Login</button>
+
+    </form>
+
+    <p id="loginMessage"></p>
+
+    <p class="switch">
+        <span id="switchText">Don't have an account?</span>
+        <a href="#" id="switchLink">Sign Up</a>
+    </p>
+
+    <a href="index.html" class="back">← Back to Store</a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://bwpuqyxkfnwdzjjmhrbf.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3zFlUtP3nBHJOud1o7cDqw_Daq-w25z";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+let isSignup = false;
+
+document.getElementById("googleLoginBtn").onclick = async function () {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: window.location.origin
+        }
+    });
+
+    if (error) {
+        document.getElementById("loginMessage").textContent = error.message;
+    }
+};
+
+document.getElementById("switchLink").onclick = function(event) {
+    event.preventDefault();
+
+    isSignup = !isSignup;
+
+    document.getElementById("loginTitle").textContent =
+        isSignup ? "Create Your Account" : "Welcome to PixoStore";
+
+    document.getElementById("loginName").style.display =
+        isSignup ? "block" : "none";
+
+    document.getElementById("loginName").required = isSignup;
+
+    document.getElementById("loginSubmit").textContent =
+        isSignup ? "Sign Up" : "Login";
+
+    document.getElementById("switchText").textContent =
+        isSignup ? "Already have an account?" : "Don't have an account?";
+
+    document.getElementById("switchLink").textContent =
+        isSignup ? "Login" : "Sign Up";
+
+    document.getElementById("loginMessage").textContent = "";
+};
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("loginName").value.trim();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const message = document.getElementById("loginMessage");
+
+    if (password.length < 6) {
+        message.textContent = "Password must be at least 6 characters.";
+        return;
+    }
+
+    message.textContent = "Please wait...";
+
+    try {
+        let result;
+
+        if (isSignup) {
+            result = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: name }
+                }
+            });
+        } else {
+            result = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+        }
+
+        if (result.error) throw result.error;
+
+        if (isSignup && !result.data.session) {
+            message.textContent = "Account created! Check your email.";
+        } else {
+            message.textContent = "Login successful!";
+            window.location.href = "index.html";
+        }
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+</script>
+
+</body>
+</html>
