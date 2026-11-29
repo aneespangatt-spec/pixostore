@@ -55,3 +55,17 @@ loginForm.addEventListener("submit", async function (e) {
 
     window.location.href = "admin.html";
 });
+document.getElementById("googleLogin").addEventListener("click", async function () {
+
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: "https://pixostore.vercel.app/admin.html"
+        }
+    });
+
+    if (error) {
+        document.getElementById("message").textContent = error.message;
+    }
+
+});
