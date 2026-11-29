@@ -399,6 +399,7 @@ function filterAdminOrders() {
 }
 // LOAD ADMIN ORDERS
 
+
 async function loadAdminOrders() {
     const list = document.getElementById("adminOrders");
     list.innerHTML = "Loading orders...";
@@ -428,119 +429,73 @@ async function loadAdminOrders() {
     list.innerHTML = "";
 
     for (const order of data) {
-
         const card = document.createElement("div");
         card.className = "admin-order-card premium-order";
-        card.dataset.status = (order.order_status || "Pending").toLowerCase();
-
         card.style.cssText = `
-            display: grid;
-            grid-template-columns: 180px minmax(0, 1fr);
-            gap: 25px;
-            padding: 25px;
-            margin-bottom: 22px;
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 16px;
-            box-sizing: border-box;
-            width: 100%;
+            display:grid;
+            grid-template-columns:180px minmax(0,1fr);
+            gap:25px;
+            padding:25px;
+            margin-bottom:22px;
+            background:white;
+            border:1px solid #e5e7eb;
+            border-radius:16px;
+            box-sizing:border-box;
+            width:100%;
         `;
 
         // ORDER INFORMATION
         const orderInfo = document.createElement("div");
         orderInfo.style.cssText = `
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 15px;
-            background: #f8fafc;
-            border-radius: 12px;
-            min-width: 0;
-        `;
-
-        const header = document.createElement("div");
-        header.style.cssText = `
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+            padding:15px;
+            background:#f8fafc;
+            border-radius:12px;
+            min-width:0;
         `;
 
         const title = document.createElement("h2");
         title.textContent = "Order #" + order.id;
-        title.style.cssText = "margin:0; font-size:18px;";
 
         const date = document.createElement("span");
         date.textContent = order.created_at
             ? new Date(order.created_at).toLocaleDateString("en-IN")
             : "";
-        date.style.cssText = "font-size:12px; color:#64748b;";
-
-        header.append(title, date);
 
         const summary = document.createElement("div");
         summary.style.cssText = `
-            width: 100%;
-            box-sizing: border-box;
-            background: #bfdbfe;
-            border: 1px solid #c7ddf7;
-            border-radius: 14px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            color: #0f172a;
+            background:#bfdbfe;
+            border-radius:12px;
+            padding:18px;
+            display:flex;
+            flex-direction:column;
+            gap:12px;
         `;
 
-        const customerSummary = document.createElement("span");
+        const customerSummary = document.createElement("strong");
         customerSummary.textContent =
             "Customer: " + (order.customer_name || "N/A");
 
-        const totalSummary = document.createElement("span");
+        const totalSummary = document.createElement("strong");
         totalSummary.textContent =
             "Total: ₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
 
-        const statusSummary = document.createElement("span");
+        const statusSummary = document.createElement("strong");
         statusSummary.textContent =
-            "Status: " + (order.order_status || "Pending");
-
-        const statusColors = {
-            pending: { bg: "#fee2e2", text: "#991b1b" },
-            processing: { bg: "#ffedd5", text: "#9a3412" },
-            shipped: { bg: "#dbeafe", text: "#1e40af" },
-            delivered: { bg: "#dcfce7", text: "#166534" }
-        };
-
-        const currentStatus = (order.order_status || "Pending").toLowerCase();
-        const colors = statusColors[currentStatus] || statusColors.pending;
-
-        statusSummary.style.cssText = `
-            font-size: 19px;
-            font-weight: 900;
-            color: ${colors.text};
-            background: ${colors.bg};
-            padding: 14px;
-            border-radius: 12px;
-        `;
-
-        [customerSummary, totalSummary].forEach(item => {
-            item.style.cssText = `
-                font-size: 19px;
-                font-weight: 700;
-                line-height: 1.6;
-            `;
-        });
+            "Order Status: " + (order.order_status || "Pending");
 
         summary.append(customerSummary, totalSummary, statusSummary);
-        orderInfo.append(header, summary);
+        orderInfo.append(title, date, summary);
 
         // RIGHT CONTENT
         const rightContent = document.createElement("div");
         rightContent.style.cssText = `
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            min-width: 0;
+            display:flex;
+            flex-direction:column;
+            gap:20px;
+            min-width:0;
         `;
 
         // CUSTOMER DETAILS
@@ -588,46 +543,34 @@ async function loadAdminOrders() {
             items.forEach(item => {
                 const row = document.createElement("div");
                 row.className = "admin-order-product-row";
-
                 row.style.cssText = `
-                    display: flex;
-                    align-items: center;
-                    gap: 18px;
-                    padding: 15px 0;
-                    border-bottom: 1px solid #e5e7eb;
-                    width: 100%;
-                    box-sizing: border-box;
+                    display:flex;
+                    align-items:center;
+                    gap:18px;
+                    padding:15px 0;
+                    border-bottom:1px solid #e5e7eb;
                 `;
 
                 const image = document.createElement("img");
-                image.className = "admin-order-product-image";
                 image.src = item.image || item.image_url || item.product_image || "";
                 image.alt = item.name || item.title || "Product";
-
                 image.style.cssText = `
-                    width: 90px;
-                    height: 90px;
-                    min-width: 90px;
-                    object-fit: cover;
-                    border-radius: 10px;
+                    width:90px;
+                    height:90px;
+                    object-fit:cover;
+                    border-radius:10px;
                 `;
 
                 const details = document.createElement("div");
-                details.style.cssText = `
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    min-width: 0;
-                `;
 
                 const name = document.createElement("strong");
                 name.textContent = item.name || item.title || "Product";
 
-                const quantity = document.createElement("span");
+                const quantity = document.createElement("p");
                 quantity.textContent =
                     "Quantity: " + (item.quantity || item.qty || 1);
 
-                const price = document.createElement("strong");
+                const price = document.createElement("p");
                 price.textContent =
                     "₹" + Number(item.price || 0).toLocaleString("en-IN");
 
@@ -637,101 +580,152 @@ async function loadAdminOrders() {
             });
         }
 
-        // PAYMENT SCREENSHOT
+        // PAYMENT VERIFICATION
         const paymentBox = document.createElement("div");
         paymentBox.style.cssText = `
-            padding: 18px;
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
+            padding:18px;
+            background:#f8fafc;
+            border:1px solid #e5e7eb;
+            border-radius:12px;
         `;
 
         const paymentTitle = document.createElement("h3");
         paymentTitle.textContent = "PAYMENT VERIFICATION";
-        paymentBox.appendChild(paymentTitle);
 
         const paymentStatus = document.createElement("p");
-        paymentStatus.textContent =
-            "Payment Status: " + (order.payment_status || "Pending");
-        paymentBox.appendChild(paymentStatus);
+        paymentStatus.style.fontWeight = "800";
+
+        function showPaymentStatus() {
+            const current = order.payment_status || "Pending";
+            paymentStatus.textContent = "Payment Status: " + current;
+
+            paymentStatus.style.color =
+                current === "Approved" ? "#15803d" :
+                current === "Rejected" ? "#dc2626" : "#b45309";
+        }
+
+        showPaymentStatus();
+        paymentBox.append(paymentTitle, paymentStatus);
+
+        let hasProof = false;
 
         if (order.payment_proof_path) {
-
             const { data: proofData, error: proofError } =
                 await supabaseClient.storage
                     .from("payment-proofs")
                     .createSignedUrl(order.payment_proof_path, 300);
 
             if (proofData?.signedUrl) {
+                hasProof = true;
+
                 const proofImage = document.createElement("img");
                 proofImage.src = proofData.signedUrl;
                 proofImage.alt = "Customer Payment Screenshot";
-
                 proofImage.style.cssText = `
-                    display: block;
-                    width: 100%;
-                    max-width: 350px;
-                    border-radius: 12px;
-                    margin: 12px 0;
+                    display:block;
+                    width:100%;
+                    max-width:350px;
+                    border-radius:12px;
+                    margin:12px 0;
+                    border:1px solid #ddd;
                 `;
 
                 paymentBox.appendChild(proofImage);
+
+                const viewLink = document.createElement("a");
+                viewLink.href = proofData.signedUrl;
+                viewLink.target = "_blank";
+                viewLink.rel = "noopener";
+                viewLink.textContent = "View Full Screenshot";
+                paymentBox.appendChild(viewLink);
 
             } else {
                 const errorText = document.createElement("p");
                 errorText.textContent =
                     "Screenshot unavailable: " +
                     (proofError?.message || "Could not load image");
-
                 paymentBox.appendChild(errorText);
             }
-
         } else {
             const noProof = document.createElement("p");
             noProof.textContent = "No payment screenshot uploaded yet.";
             paymentBox.appendChild(noProof);
         }
 
+        // APPROVE / REJECT BUTTONS
+        const paymentButtons = document.createElement("div");
+        paymentButtons.style.cssText = `
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-top:15px;
+        `;
+
+        const approveBtn = document.createElement("button");
+        approveBtn.textContent = "✓ Approve Payment";
+        approveBtn.style.cssText = `
+            background:#16a34a;
+            color:white;
+            padding:12px 18px;
+            border:0;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:700;
+        `;
+        approveBtn.disabled = !hasProof;
+        approveBtn.onclick = () =>
+            updatePaymentStatus(order.id, "Approved");
+
+        const rejectBtn = document.createElement("button");
+        rejectBtn.textContent = "✕ Reject Payment";
+        rejectBtn.style.cssText = `
+            background:#dc2626;
+            color:white;
+            padding:12px 18px;
+            border:0;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:700;
+        `;
+        rejectBtn.disabled = !hasProof;
+        rejectBtn.onclick = () =>
+            updatePaymentStatus(order.id, "Rejected");
+
+        paymentButtons.append(approveBtn, rejectBtn);
+        paymentBox.appendChild(paymentButtons);
+
         // ORDER STATUS
         const footer = document.createElement("div");
         footer.className = "admin-order-footer";
-
         footer.style.cssText = `
-            grid-column: 1 / -1;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 20px;
-            min-width: 0;
+            grid-column:1 / -1;
+            border-top:1px solid #e5e7eb;
+            padding-top:20px;
         `;
 
-        const totalLabel = document.createElement("span");
-        totalLabel.textContent = "TOTAL AMOUNT";
-
-        const total = document.createElement("h2");
-        total.textContent =
-            "₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
-
         const label = document.createElement("label");
-        label.textContent = "ORDER STATUS";
+        label.textContent = "ORDER STATUS: ";
 
         const select = document.createElement("select");
         select.className = "admin-order-select";
 
-        ["Pending", "Processing", "Shipped", "Delivered"].forEach(status => {
-            const option = document.createElement("option");
-            option.value = status;
-            option.textContent = status;
-            select.appendChild(option);
-        });
+        ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"]
+            .forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                select.appendChild(option);
+            });
 
         select.value = order.order_status || "Pending";
 
         const updateBtn = document.createElement("button");
         updateBtn.textContent = "Update Status";
         updateBtn.className = "admin-order-update";
-        updateBtn.onclick = () => updateOrderStatus(order.id, select.value);
+        updateBtn.onclick = () =>
+            updateOrderStatus(order.id, select.value);
 
         footer.append(label, select, updateBtn);
-        orderInfo.append(totalLabel, total);
 
         // FINAL LAYOUT
         rightContent.append(customerBox, productsBox, paymentBox);
@@ -739,6 +733,25 @@ async function loadAdminOrders() {
         list.appendChild(card);
     }
 }
+
+
+// UPDATE PAYMENT STATUS
+async function updatePaymentStatus(orderId, newStatus) {
+
+    const { error } = await supabaseClient
+        .from("orders")
+        .update({ payment_status: newStatus })
+        .eq("id", orderId);
+
+    if (error) {
+        alert("Payment update failed: " + error.message);
+        return;
+    }
+
+    alert("Payment " + newStatus + " successfully!");
+    await loadAdminOrders();
+}
+
 
 // UPDATE ORDER STATUS
 async function updateOrderStatus(orderId, newStatus) {
@@ -753,110 +766,10 @@ async function updateOrderStatus(orderId, newStatus) {
         return;
     }
 
-   const toast = document.createElement("div");
-toast.textContent = "✓ Order Updated Successfully";
-toast.style.cssText = `
-    position: fixed;
-    top: 25px;
-    right: 25px;
-    background: #166534;
-    color: white;
-    padding: 16px 24px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 700;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-    z-index: 99999;
-`;
-document.body.appendChild(toast);
-
-setTimeout(() => toast.remove(), 3000);
-    loadAdminOrders();
+    alert("Order status updated successfully!");
+    await loadAdminOrders();
 }
-// LOAD ADMIN CUSTOMERS
-async function loadAdminCustomers() {
 
-    const list = document.getElementById("adminCustomers");
-    list.innerHTML = "Loading customers...";
-
-    const { data, error } = await supabaseClient
-        .from("orders")
-       .select("customer_name, customer_phone, customer_address, customer_city, customer_state, customer_pincode, total_amount");
-
-    if (error) {
-        list.textContent = "Failed to load customers: " + error.message;
-        return;
-    }
-
-    const customers = new Map();
-
-    data.forEach(order => {
-        const key = order.customer_phone || order.customer_name || "Unknown";
-
-        if (!customers.has(key)) {
-            customers.set(key, {
-                name: order.customer_name || "Unknown",
-                phone: order.customer_phone || "Not available",
-                address: order.customer_address || "",
-city: order.customer_city || "",
-state: order.customer_state || "",
-pincode: order.customer_pincode || "",
-                orders: 0,
-                total: 0
-            });
-        }
-
-        const customer = customers.get(key);
-        customer.orders++;
-        customer.total += Number(order.total_amount || 0);
-    });
-
-    list.innerHTML = "";
-
-    if (customers.size === 0) {
-        list.textContent = "No customers found.";
-        return;
-    }
-
-    customers.forEach(customer => {
-        const card = document.createElement("div");
-        card.className = "customer-card";
-
-        
-card.innerHTML = `
-    <h3>${customer.name}</h3>
-    <p>Mobile: ${customer.phone}</p>
-    <p>Total Orders: ${customer.orders}</p>
-    <p>Total Purchase: ₹${customer.total.toLocaleString("en-IN")}</p>
-`;
-
-const viewBtn = document.createElement("button");
-viewBtn.textContent = "View Orders";
-viewBtn.className = "customer-view-orders-btn";
-viewBtn.onclick = () => viewCustomerOrders(customer.phone, customer.name);
-
-card.appendChild(viewBtn);
-const detailsBtn = document.createElement("button");
-detailsBtn.textContent = "View Details";
-detailsBtn.className = "customer-view-details-btn";
-
-detailsBtn.onclick = () => viewCustomerDetails(
-    customer.name,
-    customer.phone,
-    customer.orders,
-    customer.total,
-customer.address,
-customer.city,
-customer.state,
-customer.pincode
-);
-
-card.appendChild(detailsBtn);
-
-list.appendChild(card);
-
-    });
-}
 // SEARCH ADMIN CUSTOMERS
 function filterAdminCustomers() {
 
