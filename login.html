@@ -149,7 +149,7 @@ document.getElementById("googleLoginBtn").onclick = async function () {
     const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: {
-            redirectTo: window.location.origin
+            redirectTo: "https://pixostore.vercel.app/"
         }
     });
 
