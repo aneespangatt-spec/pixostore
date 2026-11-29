@@ -244,7 +244,19 @@ async function checkout() {
         alert("Order failed: " + error.message);
         return;
     }
+// Send new order email notification
+const { error: emailError } = await supabaseClient.functions.invoke(
+    "send-order-email",
+    {
+        body: {
+            order_id: data.id
+        }
+    }
+);
 
+if (emailError) {
+    console.error("Order email failed:", emailError);
+}
     // Save order ID and amount for payment page
     localStorage.setItem("pendingOrderId", data.id);
     localStorage.setItem("pendingOrderAmount", total);
