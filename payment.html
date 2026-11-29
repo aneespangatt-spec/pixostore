@@ -62,6 +62,80 @@
              class="payment-qr"
              src=""
              alt="Payment QR Code">
+             <div class="payment-upload">
+
+<div class="payment-upload">
+    <h3>Payment Confirmation</h3>
+    <p class="upload-description">
+        Upload your payment screenshot after completing the payment.
+    </p>
+
+    <label for="paymentProofFile" class="upload-box">
+        <span class="upload-icon">↑</span>
+        <strong>Upload Payment Screenshot</strong>
+        <small>PNG, JPG or WEBP · Max 5 MB</small>
+        <span class="upload-browse">Choose Image</span>
+    </label>
+
+    <input type="file" id="paymentProofFile"
+           accept="image/png,image/jpeg,image/webp" hidden>
+
+    <p id="selectedFileName"></p>
+
+    <button onclick="submitPaymentProof()" class="submit-payment-btn">
+        Submit Payment
+    </button>
+
+    <p id="paymentProofMessage"></p>
+</div>
+
+                
+<div class="payment-upload">
+    <h3>Payment Confirmation</h3>
+    <p class="upload-description">
+        After completing your payment, upload the screenshot below.
+    </p>
+
+    <label for="paymentProofFile" class="upload-box">
+        <span class="upload-icon">↑</span>
+        <strong>Upload Payment Screenshot</strong>
+        <small>PNG, JPG or WEBP · Max 5 MB</small>
+        <span class="upload-browse">Choose Image</span>
+    </label>
+
+    <input
+        type="file"
+        id="paymentProofFile"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+    >document.getElementById("paymentProofFile").addEventListener("change", function () {
+    document.getElementById("selectedFileName").textContent =
+        this.files[0] ? this.files[0].name : "";
+});
+
+    <p id="selectedFileName"></p>
+
+    <button onclick="submitPaymentProof()" class="submit-payment-btn">
+        Submit Payment
+    </button>
+
+    <p id="paymentProofMessage"></p>
+</div>
+
+    <h3>Upload Payment Screenshot</h3>
+
+    <input
+        type="file"
+        id="paymentProofFile"
+        accept="image/png,image/jpeg,image/webp"
+    >
+
+    <button onclick="submitPaymentProof()">
+        Submit Payment
+    </button>
+
+    <p id="paymentProofMessage"></p>
+</div>
 
         <p style="text-align:center;">
             After payment, upload your payment screenshot.

@@ -1298,7 +1298,7 @@ async function uploadPaymentQR() {
 
     const { data, error } = await supabaseClient
         .storage
-        .from("payment-qr 6.")
+        .from("payment-qr")
         .upload(fileName, file);
 
     if (error) {

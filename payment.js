@@ -11,7 +11,7 @@ const paymentClient = window.supabase.createClient(
 async function loadPaymentDetails() {
 
     const amount = localStorage.getItem("pendingOrderAmount");
-
+console.log("Payment Amount:", amount);
     if (!amount) {
         alert("No pending order found!");
         window.location.href = "cart.html";
@@ -36,3 +36,72 @@ async function loadPaymentDetails() {
 }
 
 document.addEventListener("DOMContentLoaded", loadPaymentDetails);
+
+
+async function submitPaymentProof() {
+    const message = document.getElementById("paymentProofMessage");
+    const file = document.getElementById("paymentProofFile").files[0];
+
+    if (!file) {
+        message.textContent = "Please select your payment screenshot.";
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        message.textContent = "Please select a valid image.";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        message.textContent = "Image must be below 5 MB.";
+        return;
+    }
+
+    const orderId = localStorage.getItem("pendingOrderId");
+
+    if (!orderId) {
+        message.textContent = "Order not found. Please try again.";
+        return;
+    }
+
+    message.textContent = "Uploading screenshot...";
+
+    const { data: { user }, error: userError } =
+        await paymentClient.auth.getUser();
+
+    if (userError || !user) {
+        message.textContent = "Please login again.";
+        return;
+    }
+
+    const fileName = `${user.id}/${orderId}/${Date.now()}_${file.name}`;
+
+    const { data, error } = await paymentClient.storage
+        .from("payment-proofs")
+        .upload(fileName, file);
+
+    if (error) {
+        message.textContent = "Upload failed: " + error.message;
+        return;
+    }
+
+    const { error: updateError } = await paymentClient
+        .from("orders")
+        .update({
+            payment_proof_path: data.path,
+            payment_status: "Pending"
+        })
+        .eq("id", orderId)
+        .eq("user_id", user.id);
+
+    if (updateError) {
+        message.textContent = "Saving failed: " + updateError.message;
+        return;
+    }
+
+    message.textContent = "Payment screenshot submitted successfully!";
+}
+document.getElementById("paymentProofFile").addEventListener("change", function () {
+    document.getElementById("selectedFileName").textContent =
+        this.files[0] ? this.files[0].name : "";
+});
