@@ -118,7 +118,10 @@ async function saveNewProduct() {
 }
 
 function closeProductSuccess() {
-    document.getElementById("productSuccessModal").style.display = "none";
+    const modal = document.getElementById("productSuccessModal");
+    modal.style.display = "none";
+    modal.querySelector("h2").textContent = "Product Added Successfully!";
+    modal.querySelector("p").textContent = "Your product has been saved successfully.";
 }
 // LOAD ADMIN PRODUCTS
 async function loadAdminProducts() {
@@ -186,23 +189,38 @@ async function loadAdminProducts() {
 }
 // OPEN EDIT PRODUCT FORM
 async function editProduct(productId) {
-
     const { data: product, error } = await supabaseClient
         .from("products")
         .select("*")
         .eq("id", productId)
         .single();
 
-    if (error) {
-        alert("Product not found!");
+    if (error || !product) {
+        alert("Product not found: " + (error?.message || "Unknown error"));
         return;
     }
 
+    // Load every product field currently supported by the PixoStore products table.
     document.getElementById("editProductId").value = product.id;
-    document.getElementById("editProductName").value = product.name;
-    document.getElementById("editProductCategory").value = product.category || "";
-    document.getElementById("editProductPrice").value = product.price;
+    document.getElementById("editProductName").value = product.name ?? "";
+    document.getElementById("editProductCategory").value = product.category ?? "";
+    document.getElementById("editProductDescription").value = product.description ?? "";
+    document.getElementById("editProductPrice").value = product.price ?? "";
+    document.getElementById("editProductOfferPrice").value = product.offer_price ?? "";
+    document.getElementById("editProductStock").value = product.stock_quantity ?? 0;
+    document.getElementById("editProductSize").value = product.product_size ?? "";
+    document.getElementById("editProductColor").value = product.product_color ?? "";
+    document.getElementById("editProductStatus").value = product.product_status || "Active";
     document.getElementById("editProductImage").value = "";
+
+    const preview = document.getElementById("editProductImagePreview");
+    if (product.image) {
+        preview.src = product.image;
+        preview.style.display = "block";
+    } else {
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+    }
 
     document.getElementById("editProductModal").style.display = "flex";
 }
@@ -211,42 +229,74 @@ async function editProduct(productId) {
 function closeEditProduct() {
     document.getElementById("editProductModal").style.display = "none";
 }
-// UPDATE PRODUCT
+
+// UPDATE ALL EXISTING PRODUCT FIELDS IN SUPABASE
 async function updateProduct() {
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    if (authError || !user || user.email !== ADMIN_EMAIL) {
+        alert("Admin access only. Please sign in with the admin account.");
+        return;
+    }
 
     const id = document.getElementById("editProductId").value;
     const name = document.getElementById("editProductName").value.trim();
     const category = document.getElementById("editProductCategory").value.trim();
-    const price = Number(document.getElementById("editProductPrice").value);
+    const description = document.getElementById("editProductDescription").value.trim();
+    const priceValue = document.getElementById("editProductPrice").value;
+    const offerValue = document.getElementById("editProductOfferPrice").value.trim();
+    const stockValue = document.getElementById("editProductStock").value;
+    const product_size = document.getElementById("editProductSize").value.trim();
+    const product_color = document.getElementById("editProductColor").value.trim();
+    const product_status = document.getElementById("editProductStatus").value;
     const imageFile = document.getElementById("editProductImage").files[0];
 
-    if (!name || !category || !price || price <= 0) {
-        alert("Please fill all fields correctly.");
+    const price = Number(priceValue);
+    const offer_price = offerValue === "" ? null : Number(offerValue);
+    const stock_quantity = stockValue === "" ? 0 : Number(stockValue);
+
+    if (!id || !name || !category || priceValue === "" || !Number.isFinite(price) || price <= 0) {
+        alert("Please enter a product name, category and valid regular price.");
+        return;
+    }
+    if (offer_price !== null && (!Number.isFinite(offer_price) || offer_price <= 0 || offer_price > price)) {
+        alert("Offer price must be greater than zero and cannot exceed regular price.");
+        return;
+    }
+    if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+        alert("Stock quantity must be a whole number greater than or equal to zero.");
         return;
     }
 
-    let updateData = { name, category, price };
+    const updateData = {
+        name,
+        category,
+        description,
+        price,
+        offer_price,
+        stock_quantity,
+        product_size,
+        product_color,
+        product_status
+    };
 
-    // IMAGE CHANGE (OPTIONAL)
+    // Replace the product image only if a new file was selected.
     if (imageFile) {
-
-        const fileName = Date.now() + "_" + imageFile.name;
-
-        const { data, error } = await supabaseClient
+        const safeName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const fileName = Date.now() + "_" + safeName;
+        const { data: uploadData, error: uploadError } = await supabaseClient
             .storage
             .from("product-images")
             .upload(fileName, imageFile);
 
-        if (error) {
-            alert("Image upload failed: " + error.message);
+        if (uploadError) {
+            alert("Image upload failed: " + uploadError.message);
             return;
         }
 
         const { data: publicData } = supabaseClient
             .storage
             .from("product-images")
-            .getPublicUrl(data.path);
-
+            .getPublicUrl(uploadData.path);
         updateData.image = publicData.publicUrl;
     }
 
@@ -256,13 +306,18 @@ async function updateProduct() {
         .eq("id", id);
 
     if (error) {
-        alert("Update failed: " + error.message);
+        alert("Product update failed: " + error.message);
         return;
     }
 
     closeEditProduct();
-    loadAdminProducts();
-document.getElementById("productSuccessModal").style.display = "flex";}
+    await loadAdminProducts();
+    const successModal = document.getElementById("productSuccessModal");
+    successModal.querySelector("h2").textContent = "Product Updated Successfully!";
+    successModal.querySelector("p").textContent = "All product details have been updated.";
+    successModal.style.display = "flex";
+}
+
 // OPEN DELETE CONFIRMATION
 async function deleteProduct(productId) {
 

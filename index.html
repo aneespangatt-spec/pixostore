@@ -341,7 +341,7 @@
         <div class="details-layout">
 
             <div class="details-image">
-                <img id="detailImage" src="" alt="Product">
+              <img id="detailImage" src="" alt="Product">
             </div>
 
             <div class="details-info">
@@ -419,6 +419,35 @@
     </div>
 
 </div>
+<!-- AI.ANEES CHATBOT -->
+<div id="ai-chat-button" onclick="toggleAIChat()">🤖</div>
 
+<div id="ai-chat-box">
+    <div class="ai-header">
+        <div>
+            <h3>AI.ANEES</h3>
+            <small>Online • PixoStore Assistant</small>
+        </div>
+        <button onclick="toggleAIChat()">×</button>
+    </div>
+
+    <div id="ai-chat-messages">
+        <div class="ai-bot-message">
+            Hi! 👋 Welcome to PixoStore.
+            How can I help you today?
+        </div>
+    </div>
+
+    <div class="ai-input-area">
+        <input id="ai-user-input"
+               type="text"
+               placeholder="Type your message..."
+               onkeydown="if(event.key==='Enter') sendAIMessage()">
+
+        <button onclick="sendAIMessage()">➤</button>
+    </div>
+</div>
+
+<script src="ai.js"></script>
 </body>
 </html>

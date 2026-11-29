@@ -264,19 +264,46 @@ document.getElementById("newProductImage").addEventListener("change", function (
 
 <!-- EDIT PRODUCT MODAL -->
 <div id="editProductModal" class="admin-success-modal">
-    <div class="admin-success-card">
-        <h2>Edit Product</h2>
-
+    <div class="admin-success-card edit-product-card">
+        <h2>Edit Product Details</h2>
         <input type="hidden" id="editProductId">
-        <input type="text" id="editProductName" placeholder="Product Name">
-        <input type="text" id="editProductCategory" placeholder="Category">
-        <input type="number" id="editProductPrice" placeholder="Price">
 
-        <label>Change Product Image</label>
+        <label for="editProductName">Product Name</label>
+        <input type="text" id="editProductName" placeholder="Product Name" required>
+
+        <label for="editProductCategory">Category</label>
+        <input type="text" id="editProductCategory" placeholder="Category" required>
+
+        <label for="editProductDescription">Description</label>
+        <textarea id="editProductDescription" placeholder="Product description" rows="4"></textarea>
+
+        <label for="editProductPrice">Regular Price (₹)</label>
+        <input type="number" id="editProductPrice" placeholder="Regular price" min="0.01" step="0.01" required>
+
+        <label for="editProductOfferPrice">Offer Price (₹)</label>
+        <input type="number" id="editProductOfferPrice" placeholder="Offer price" min="0" step="0.01">
+
+        <label for="editProductStock">Stock Quantity</label>
+        <input type="number" id="editProductStock" placeholder="Available quantity" min="0" step="1">
+
+        <label for="editProductSize">Size</label>
+        <input type="text" id="editProductSize" placeholder="Example: S, M, L, XL">
+
+        <label for="editProductColor">Colour</label>
+        <input type="text" id="editProductColor" placeholder="Product colour">
+
+        <label for="editProductStatus">Product Status</label>
+        <select id="editProductStatus">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select>
+
+        <label for="editProductImage">Change Product Image (optional)</label>
         <input type="file" id="editProductImage" accept="image/*">
+        <img id="editProductImagePreview" alt="Current product image" style="display:none;width:120px;max-height:120px;object-fit:contain;margin:10px 0;border-radius:10px;">
 
-        <button onclick="updateProduct()">Update Product</button>
-        <button onclick="closeEditProduct()" style="background:#64748b;">Cancel</button>
+        <button type="button" onclick="updateProduct()">Save All Changes</button>
+        <button type="button" onclick="closeEditProduct()" style="background:#64748b;">Cancel</button>
     </div>
 </div>
 

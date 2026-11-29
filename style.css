@@ -395,18 +395,19 @@ body {
 
 .details-image {
     width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
     background: #f8fafc;
     border-radius: 18px;
-    overflow: hidden;
 }
 
 .details-image img {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: contain;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
     display: block;
 }
-
 .details-info {
     display: flex;
     flex-direction: column;
@@ -3634,4 +3635,167 @@ body {
         flex-direction: column;
         gap: 25px;
     }
+}
+
+
+/* FULL PRODUCT EDIT FORM */
+#editProductModal .edit-product-card {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+#editProductModal textarea,
+#editProductModal select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    margin: 10px 0 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    font: inherit;
+    font-size: 14px;
+    color: #111827;
+}
+
+#editProductModal textarea:focus,
+#editProductModal select:focus {
+    outline: none;
+    border-color: #16a34a;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+}
+/* Product Details Image - 1:1 Square */
+.details-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #f5f6f8;
+}
+
+.details-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+#productModal .details-layout .details-image {
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#productModal .details-layout .details-image img {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: contain !important;
+    display: block;
+}
+#ai-chat-button {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 60px;
+    height: 60px;
+    background: #111;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+#ai-chat-box {
+    display: none;
+    position: fixed;
+    bottom: 100px;
+    right: 25px;
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    height: 450px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 30px #0002;
+    z-index: 9999;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+.ai-header {
+    background: #111;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.ai-header h3 {
+    margin: 0;
+}
+
+.ai-header button {
+    background: none;
+    color: white;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+#ai-chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.ai-bot-message,
+.ai-user-message {
+    padding: 11px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    max-width: 85%;
+    font-size: 14px;
+}
+
+.ai-bot-message {
+    background: #f1f1f1;
+    color: #111;
+}
+
+.ai-user-message {
+    background: #111;
+    color: white;
+    margin-left: auto;
+}
+
+.ai-input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #eee;
+}
+
+.ai-input-area input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 10px;
+}
+
+.ai-input-area button {
+    background: #111;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
 }
