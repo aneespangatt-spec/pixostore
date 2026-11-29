@@ -1006,3 +1006,13 @@ window.goToSlide = function(index) {
 
 loadWebsiteBanners();
 console.log("PixoStore Banners:", sliderTrack?.innerHTML);
+async function logoutUser() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Logout failed: " + error.message);
+        return;
+    }
+
+    window.location.href = "index.html";
+}
