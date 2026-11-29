@@ -398,13 +398,14 @@ function filterAdminOrders() {
     });
 }
 // LOAD ADMIN ORDERS
+
 async function loadAdminOrders() {
     const list = document.getElementById("adminOrders");
     list.innerHTML = "Loading orders...";
 
     const { data: { user } } = await supabaseClient.auth.getUser();
 
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
         list.textContent = "Admin access only!";
         return;
     }
@@ -426,11 +427,12 @@ async function loadAdminOrders() {
 
     list.innerHTML = "";
 
-    data.forEach(order => {
+    for (const order of data) {
+
         const card = document.createElement("div");
-        card.className = "admin-order-card";
-        card.classList.add("premium-order");
-card.dataset.status = (order.order_status || "Pending").toLowerCase();
+        card.className = "admin-order-card premium-order";
+        card.dataset.status = (order.order_status || "Pending").toLowerCase();
+
         card.style.cssText = `
             display: grid;
             grid-template-columns: 180px minmax(0, 1fr);
@@ -444,97 +446,95 @@ card.dataset.status = (order.order_status || "Pending").toLowerCase();
             width: 100%;
         `;
 
-        // LEFT: ORDER INFORMATION
-       const orderInfo = document.createElement("div");
-orderInfo.style.cssText = `
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px;
-    padding: 15px !important;
-    background: #f8fafc;
-    border-radius: 12px;
-    min-width: 0;
-`;
+        // ORDER INFORMATION
+        const orderInfo = document.createElement("div");
+        orderInfo.style.cssText = `
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 12px;
+            min-width: 0;
+        `;
 
-const header = document.createElement("div");
-header.style.cssText = `
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-`;
+        const header = document.createElement("div");
+        header.style.cssText = `
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        `;
 
-const title = document.createElement("h2");
-title.textContent = "Order #" + order.id;
-title.style.cssText = "margin:0; font-size:18px;";
+        const title = document.createElement("h2");
+        title.textContent = "Order #" + order.id;
+        title.style.cssText = "margin:0; font-size:18px;";
 
-const date = document.createElement("span");
-date.textContent = order.created_at
-    ? new Date(order.created_at).toLocaleDateString("en-IN")
-    : "";
-date.style.cssText = "font-size:12px; color:#64748b;";
+        const date = document.createElement("span");
+        date.textContent = order.created_at
+            ? new Date(order.created_at).toLocaleDateString("en-IN")
+            : "";
+        date.style.cssText = "font-size:12px; color:#64748b;";
 
-header.append(title, date);
+        header.append(title, date);
 
-const summary = document.createElement("div");
-summary.style.cssText = `
-    width: 50%;
-    box-sizing: border-box;
-   background: #bfdbfe;
-    border: 1px solid #c7ddf7;
-    border-radius: 14px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    font-size: 17px;
-    font-weight: 600;
-    color: #0f172a;
-    text-align: left;
-`;
+        const summary = document.createElement("div");
+        summary.style.cssText = `
+            width: 100%;
+            box-sizing: border-box;
+            background: #bfdbfe;
+            border: 1px solid #c7ddf7;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            color: #0f172a;
+        `;
 
-const customerSummary = document.createElement("span");
-customerSummary.textContent = "Customer: " + (order.customer_name || "N/A");
+        const customerSummary = document.createElement("span");
+        customerSummary.textContent =
+            "Customer: " + (order.customer_name || "N/A");
 
-const totalSummary = document.createElement("span");
-totalSummary.textContent = "Total: ₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
+        const totalSummary = document.createElement("span");
+        totalSummary.textContent =
+            "Total: ₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
 
-const statusSummary = document.createElement("span");
-statusSummary.textContent = "Status: " + (order.order_status || "Pending");
-const statusColors = {
-    "pending": { bg: "#fee2e2", text: "#991b1b" },
-    "processing": { bg: "#ffedd5", text: "#9a3412" },
-    "shipped": { bg: "#dbeafe", text: "#1e40af" },
-    "delivered": { bg: "#dcfce7", text: "#166534" }
-};
+        const statusSummary = document.createElement("span");
+        statusSummary.textContent =
+            "Status: " + (order.order_status || "Pending");
 
-const currentStatus = (order.order_status || "Pending").toLowerCase();
-const colors = statusColors[currentStatus] || statusColors.pending;
+        const statusColors = {
+            pending: { bg: "#fee2e2", text: "#991b1b" },
+            processing: { bg: "#ffedd5", text: "#9a3412" },
+            shipped: { bg: "#dbeafe", text: "#1e40af" },
+            delivered: { bg: "#dcfce7", text: "#166534" }
+        };
 
-statusSummary.style.setProperty("font-size", "22px", "important");
-statusSummary.style.setProperty("font-weight", "900", "important");
-statusSummary.style.setProperty("color", colors.text, "important");
-statusSummary.style.setProperty("background-color", colors.bg, "important");
-statusSummary.style.setProperty("padding", "14px 20px", "important");
-statusSummary.style.setProperty("border-radius", "12px", "important");
-statusSummary.style.setProperty("display", "inline-block", "important");
-[customerSummary, totalSummary, statusSummary].forEach(item => {
-    item.style.fontSize = "20px";
-    item.style.fontWeight = "700";
-    item.style.lineHeight = "1.6";
-});
-summary.style.setProperty("text-align", "left", "important");
-summary.style.setProperty("align-items", "flex-start", "important");
+        const currentStatus = (order.order_status || "Pending").toLowerCase();
+        const colors = statusColors[currentStatus] || statusColors.pending;
 
-[customerSummary, totalSummary, statusSummary].forEach(item => {
-    item.style.setProperty("font-size", "19px", "important");
-    item.style.setProperty("font-weight", "700", "important");
-    item.style.setProperty("text-align", "left", "important");
-    item.style.setProperty("width", "100%", "important");
-});
-summary.append(customerSummary, totalSummary, statusSummary);
-orderInfo.append(header, summary);
-        // RIGHT: CUSTOMER AND PRODUCTS
+        statusSummary.style.cssText = `
+            font-size: 19px;
+            font-weight: 900;
+            color: ${colors.text};
+            background: ${colors.bg};
+            padding: 14px;
+            border-radius: 12px;
+        `;
+
+        [customerSummary, totalSummary].forEach(item => {
+            item.style.cssText = `
+                font-size: 19px;
+                font-weight: 700;
+                line-height: 1.6;
+            `;
+        });
+
+        summary.append(customerSummary, totalSummary, statusSummary);
+        orderInfo.append(header, summary);
+
+        // RIGHT CONTENT
         const rightContent = document.createElement("div");
         rightContent.style.cssText = `
             display: flex;
@@ -591,7 +591,6 @@ orderInfo.append(header, summary);
 
                 row.style.cssText = `
                     display: flex;
-                    flex-direction: row;
                     align-items: center;
                     gap: 18px;
                     padding: 15px 0;
@@ -611,11 +610,9 @@ orderInfo.append(header, summary);
                     min-width: 90px;
                     object-fit: cover;
                     border-radius: 10px;
-                    flex-shrink: 0;
                 `;
 
                 const details = document.createElement("div");
-                details.className = "admin-order-product-details";
                 details.style.cssText = `
                     display: flex;
                     flex-direction: column;
@@ -631,8 +628,8 @@ orderInfo.append(header, summary);
                     "Quantity: " + (item.quantity || item.qty || 1);
 
                 const price = document.createElement("strong");
-                price.textContent = "₹" +
-                    Number(item.price || 0).toLocaleString("en-IN");
+                price.textContent =
+                    "₹" + Number(item.price || 0).toLocaleString("en-IN");
 
                 details.append(name, quantity, price);
                 row.append(image, details);
@@ -640,9 +637,62 @@ orderInfo.append(header, summary);
             });
         }
 
-        rightContent.append(customerBox, productsBox);
+        // PAYMENT SCREENSHOT
+        const paymentBox = document.createElement("div");
+        paymentBox.style.cssText = `
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        `;
 
-        // TOTAL AND STATUS
+        const paymentTitle = document.createElement("h3");
+        paymentTitle.textContent = "PAYMENT VERIFICATION";
+        paymentBox.appendChild(paymentTitle);
+
+        const paymentStatus = document.createElement("p");
+        paymentStatus.textContent =
+            "Payment Status: " + (order.payment_status || "Pending");
+        paymentBox.appendChild(paymentStatus);
+
+        if (order.payment_proof_path) {
+
+            const { data: proofData, error: proofError } =
+                await supabaseClient.storage
+                    .from("payment-proofs")
+                    .createSignedUrl(order.payment_proof_path, 300);
+
+            if (proofData?.signedUrl) {
+                const proofImage = document.createElement("img");
+                proofImage.src = proofData.signedUrl;
+                proofImage.alt = "Customer Payment Screenshot";
+
+                proofImage.style.cssText = `
+                    display: block;
+                    width: 100%;
+                    max-width: 350px;
+                    border-radius: 12px;
+                    margin: 12px 0;
+                `;
+
+                paymentBox.appendChild(proofImage);
+
+            } else {
+                const errorText = document.createElement("p");
+                errorText.textContent =
+                    "Screenshot unavailable: " +
+                    (proofError?.message || "Could not load image");
+
+                paymentBox.appendChild(errorText);
+            }
+
+        } else {
+            const noProof = document.createElement("p");
+            noProof.textContent = "No payment screenshot uploaded yet.";
+            paymentBox.appendChild(noProof);
+        }
+
+        // ORDER STATUS
         const footer = document.createElement("div");
         footer.className = "admin-order-footer";
 
@@ -657,8 +707,8 @@ orderInfo.append(header, summary);
         totalLabel.textContent = "TOTAL AMOUNT";
 
         const total = document.createElement("h2");
-        total.textContent = "₹" +
-            Number(order.total_amount).toLocaleString("en-IN");
+        total.textContent =
+            "₹" + Number(order.total_amount || 0).toLocaleString("en-IN");
 
         const label = document.createElement("label");
         label.textContent = "ORDER STATUS";
@@ -680,14 +730,16 @@ orderInfo.append(header, summary);
         updateBtn.className = "admin-order-update";
         updateBtn.onclick = () => updateOrderStatus(order.id, select.value);
 
-       footer.append(label, select, updateBtn);
-orderInfo.append(totalLabel, total);
+        footer.append(label, select, updateBtn);
+        orderInfo.append(totalLabel, total);
 
         // FINAL LAYOUT
+        rightContent.append(customerBox, productsBox, paymentBox);
         card.append(orderInfo, rightContent, footer);
         list.appendChild(card);
-    });
+    }
 }
+
 // UPDATE ORDER STATUS
 async function updateOrderStatus(orderId, newStatus) {
 
